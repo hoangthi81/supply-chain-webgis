@@ -5,13 +5,13 @@
 Ho Chi Minh City, Vietnam · Academic team project · June 2026  
 My role: **GIS server development and spatial service integration**
 
-## Why this project matters
+## Urban logistics in spatial context
 
-Knowing where a delivery point is located is useful; knowing how it relates to warehouses, nearby stops, existing routes and restricted areas is what makes the information actionable.
+Delivery planning involves more than locating individual assets. The surrounding warehouses, distribution points, road network and restricted areas provide the geographic context needed to assess a trip.
 
-Our prototype connects operational records with geographic context. Rather than building another map viewer, we created a WebGIS where users can explore assets, query nearby delivery points, manage business records and review multi-stop driving trips in the same interface.
+The WebGIS brings that context together with operational records. Users can explore assets, query nearby delivery points, manage business records and review multi-stop driving trips from the same interface.
 
-## What makes it different
+## Integrated spatial operations
 
 - **One database, two service paths.** Business operations and geographic visualization have different needs. A PHP API handles application requests, while standardized GeoServer services publish spatial layers from the same PostGIS database. This makes the geographic layer reusable instead of tightly coupling every map feature to the application.
 - **Maps that communicate operational meaning.** Status-aware styling, distinct symbols and categorized layers turn warehouse, vehicle, route and restricted-area geometries into interpretable information rather than undifferentiated map markers.
@@ -21,7 +21,7 @@ Our prototype connects operational records with geographic context. Rather than 
 
 I was responsible for making the spatial service layer work reliably with both the database and the frontend. My contribution went beyond publishing layers: I addressed coordinate consistency, map interpretation and repeated rendering.
 
-| Problem I handled | What I implemented | Why it mattered |
+| Problem I handled | What I implemented | Engineering outcome |
 | :--- | :--- | :--- |
 | Spatial layers appeared in the wrong location | Checked reference systems and bounding boxes, standardized geometry to EPSG:4326 and verified it in GeoServer Layer Preview before integration. | Correct alignment is essential before geographic information can support operational decisions. |
 | Similar-looking features and overlapping status rules | Created SLD styles for warehouses, deliveries, routes and restricted zones, and reviewed the rule filters. | Users can recognize different operational conditions directly from the map. |
@@ -58,7 +58,7 @@ The radius search measures geometric proximity. The route is a separate road-net
 
 The course report records a local demonstration of the combined application, including successful layer publication, spatial queries and routing. It also documents checks for database connectivity, coordinate and extent consistency, WMS/WFS responses, and status-based styles.
 
-**What this demonstrates:** the ability to integrate spatial databases, standardized services, business data and an interactive map, including diagnosing problems across system boundaries.
+The resulting prototype connects spatial databases, standardized map services and business-data APIs in one application, with the spatial service integration and troubleshooting documented in my individual report.
 
 The system is an academic prototype using primarily simulated records. It does not establish fleet optimization gains, live traffic awareness, guaranteed global optimality or production performance. Future work would require operational data, resilience testing and finer-grained authorization.
 
