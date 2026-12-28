@@ -1,19 +1,36 @@
 # Supply Chain WebGIS
-**Connecting urban logistics operations with spatial decision support**
+
+**From disconnected logistics records to one spatial operating picture.**
 
 Ho Chi Minh City, Vietnam · Academic team project · June 2026  
 My role: **GIS server development and spatial service integration**
 
-## Project insight
+## Why this project matters
 
-A warehouse, an order and a restricted road segment may belong to different business records, yet they interact in the same physical network. This project brings that context together in an interactive WebGIS: operators can explore delivery locations, relate operational records to the map and request a multi-stop driving trip without switching between separate mapping and management tools.
+Knowing where a delivery point is located is useful; knowing how it relates to warehouses, nearby stops, existing routes and restricted areas is what makes the information actionable.
 
-The engineering challenge was to make spatial data reliable and reusable across two different application paths: standard geographic services and business-data APIs.
+Our prototype connects operational records with geographic context. Rather than building another map viewer, we created a WebGIS where users can explore assets, query nearby delivery points, manage business records and review multi-stop driving trips in the same interface.
 
+## What makes it different
+
+- **One database, two service paths.** Business operations and geographic visualization have different needs. A PHP API handles application requests, while standardized GeoServer services publish spatial layers from the same PostGIS database. This makes the geographic layer reusable instead of tightly coupling every map feature to the application.
+- **Maps that communicate operational meaning.** Status-aware styling, distinct symbols and categorized layers turn warehouse, vehicle, route and restricted-area geometries into interpretable information rather than undifferentiated map markers.
+- **Spatial queries connected to decisions.** A radius-based search identifies nearby delivery points, and selected stops can be passed to OSRM to request a road-network trip. Operators can inspect the result alongside geographic constraints without switching applications.
+
+## My contribution
+
+I was responsible for making the spatial service layer work reliably with both the database and the frontend. My contribution went beyond publishing layers: I addressed coordinate consistency, map interpretation and repeated rendering.
+
+| Problem I handled | What I implemented | Why it mattered |
+| :--- | :--- | :--- |
+| Spatial layers appeared in the wrong location | Checked reference systems and bounding boxes, standardized geometry to EPSG:4326 and verified it in GeoServer Layer Preview before integration. | Correct alignment is essential before geographic information can support operational decisions. |
+| Similar-looking features and overlapping status rules | Created SLD styles for warehouses, deliveries, routes and restricted zones, and reviewed the rule filters. | Users can recognize different operational conditions directly from the map. |
+| Spatial data needed to be reusable by the web application | Configured PostGIS data stores, published WMS/WFS layers and evaluated WFS-T interactions separately from the PHP write path. | The map can access geographic information through standard services while the business API retains its own role. |
+| Repeated map requests during pan and zoom | Configured GeoWebCache for tiled WMS delivery. | Reduces redundant rendering work; measured performance gains were not established. |
 
 ## System architecture
 
-The application uses **two complementary data flows** over a shared spatial database. The GIS service path is the part I was directly responsible for.
+The team separated the **GIS service path** (my area) from the business API and routing service, with PostGIS as the shared data layer.
 
 ```mermaid
 flowchart LR
@@ -22,60 +39,28 @@ flowchart LR
     P --> R["OSRM"]
 ```
 
-- **Business path:** PHP handles application requests, validates parameters, reads or updates records and returns JSON or GeoJSON.
-- **GIS path:** GeoServer publishes PostGIS features through OGC services. SLD defines how attributes and geometry types are represented; GeoWebCache supports repeated tile requests.
-- **Routing path:** OSRM provides road-network trip geometry and estimated distance. It is an external service, not a locally implemented fleet-optimization engine.
+- **Business path:** PHP handles validated application requests and returns JSON/GeoJSON.
+- **GIS path:** GeoServer publishes OGC services; SLD determines cartographic representation and GeoWebCache supports repeated tile requests.
+- **Routing path:** OSRM returns road-network trip geometry and estimated distance.
 
-## Data and spatial logic
+## How it works
 
-The prototype models warehouses, distribution points, vehicles and routes alongside business entities such as orders and products. Geographic features use EPSG:4326; point, line and polygon layers retain attributes for map styling and queries.
+Imagine preparing a delivery trip from a warehouse:
 
-- **Proximity:** the API validates coordinates and radius, then uses a parametrized PostGIS geography-distance query in metres. The result is a GeoJSON feature collection, not a road-network service area.
-- **Routing:** selected stops are sent to OSRM Trip with a fixed first stop and round-trip setting. The returned geometry and estimated distance support map comparison, not a guarantee of globally optimal logistics planning or live traffic-aware routing.
+1. Locate the warehouse and inspect available distribution points, vehicles and relevant map layers.
+2. Search within a specified radius. PostGIS evaluates a geography-distance query in metres and the application displays matching features.
+3. Select stops and request a multi-stop round trip with a fixed first stop using OSRM.
+4. Review the returned trip alongside the surrounding spatial context.
 
-## Product walkthrough
-
-Consider an operator planning deliveries around a warehouse:
-
-1. Inspect the warehouse and surrounding infrastructure on the map.
-2. Specify a search radius. PostGIS returns nearby delivery point geometries; the frontend displays them with their attributes.
-3. Select several stops and request a driving trip. The route is displayed alongside the existing map layers.
-4. Inspect the route in its geographic context, including restricted zones and other operational layers.
-
-This is a workflow illustrated by the project's documented features, not a benchmark against actual logistics operations. Source data is primarily simulated.
-
-## Technical decisions
-
-| Challenge | Design decision | Practical value |
-| :--- | :--- | :--- |
-| Geographic features displayed in the wrong location | Standardize coordinates to EPSG:4326 and validate extents in GeoServer before frontend integration. | Correct alignment is a prerequisite for meaningful spatial decisions. |
-| Business records and map services have different responsibilities | Keep the PHP API separate from GeoServer while sharing PostGIS. | Application logic and reusable geographic services can evolve independently. |
-| Too many visually similar assets | Define SLD rules for point, line and polygon symbols, including feature status. | Makes the operational meaning of each layer easier to interpret. |
-| Repeated WMS requests during pan and zoom | Configure GeoWebCache for tiled delivery. | Reduces repeated rendering work; no measured latency improvement is claimed here. |
-
-## My contribution
-
-I owned the GIS server layer: the bridge between spatial data stored in PostGIS and the map used by the operator.
-
-**Spatial publication and interoperability.** I configured GeoServer workspaces and PostGIS data stores, published the required spatial layers through WMS/WFS, checked service responses and evaluated WFS-T interactions. Business-data writes in the application use the PHP API; the WFS-T evaluation was separate.
-
-**Map correctness.** When layers appeared in the wrong position, I investigated their reference systems and bounding boxes, standardized geometry to EPSG:4326, and confirmed alignment using GeoServer Layer Preview before integrating the layers into Leaflet.
-
-**Cartographic representation and performance.** I defined SLD rules for warehouses, delivery points, routes and restricted areas, including separate status filters. I also configured GeoWebCache to support tiled map delivery and documented troubleshooting across the spatial service and frontend boundary.
+The radius search measures geometric proximity. The route is a separate road-network calculation. The displayed restricted areas provide visual context; they are not asserted to be enforced as routing constraints.
 
 ## Results and validation
 
-The course report records a local demonstration of the integrated WebGIS and successful publication of the required layers. It identifies specific checks used during development:
+The course report records a local demonstration of the combined application, including successful layer publication, spatial queries and routing. It also documents checks for database connectivity, coordinate and extent consistency, WMS/WFS responses, and status-based styles.
 
-| Validation area | Reported evidence |
-| :--- | :--- |
-| Data connectivity | GeoServer connected to PostGIS and published required datasets. |
-| Spatial alignment | Layer previews and Leaflet were checked after CRS and extent corrections. |
-| Service interoperability | WMS/WFS responses were checked from the browser. |
-| Cartographic logic | Status and geometry-based SLD rules were reviewed in layer previews. |
-| Application behavior | The team documented spatial search, operational modules and OSRM routing. |
+**What this demonstrates:** the ability to integrate spatial databases, standardized services, business data and an interactive map, including diagnosing problems across system boundaries.
 
-The project demonstrates integration and troubleshooting across a complete spatial system. It does not establish real-world optimization gains, load-test performance or production reliability. A future deployment would need operational data validation, finer-grained authorization, service resilience and performance testing.
+The system is an academic prototype using primarily simulated records. It does not establish fleet optimization gains, live traffic awareness, guaranteed global optimality or production performance. Future work would require operational data, resilience testing and finer-grained authorization.
 
 ## Technology stack
 
@@ -91,8 +76,8 @@ The project demonstrates integration and troubleshooting across a complete spati
 
 ## Evidence and scope
 
-Based on the June 2026 course report *Developing a WebGIS for Supply Chain Management in Ho Chi Minh City*, particularly Chapter 6 (individual GIS server responsibilities) and Appendices A–B (implementation inventory and test checklist). The reported checks are distinct from independently repeated performance benchmarks.
+Based on the June 2026 course report *Developing a WebGIS for Supply Chain Management in Ho Chi Minh City*, Chapter 6 (individual GIS server responsibilities) and Appendices A–B (implementation inventory and test checklist). The reported checks are distinct from independently repeated performance benchmarks.
 
 ## Repository access
 
-This repository is a public project case study. Application source, underlying data and credentials are kept private.
+This public case study documents the project and my contribution. Application source, underlying data and credentials are kept private.
