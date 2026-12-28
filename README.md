@@ -10,37 +10,23 @@ A warehouse, an order and a restricted road segment may belong to different busi
 
 The engineering challenge was to make spatial data reliable and reusable across two different application paths: standard geographic services and business-data APIs.
 
-| Decision need | What the prototype provides |
-| :--- | :--- |
-| Where are my supply-chain assets? | Warehouses, delivery points, vehicles, routes and restricted areas on a shared map. |
-| Which delivery points are near a location? | Radius-based queries evaluated in PostGIS and displayed geographically. |
-| How can I visit multiple stops? | An OSRM Trip request and map-rendered driving route. |
-| How do geographic layers relate to operational records? | Interactive spatial features alongside orders, products, customers and enterprises. |
 
 ## System architecture
 
 The application uses **two complementary data flows** over a shared spatial database. The GIS service path is the part I was directly responsible for.
 
-```mermaid
-flowchart TB
-    U["Operator"] --> UI["Presentation layer<br/>Leaflet map and management interface"]
-    subgraph SERVICES["Application and map services"]
-        direction LR
-        API["PHP business API<br/>Validation and JSON / GeoJSON"]
-        GS["GeoServer<br/>WMS / WFS and SLD styling"]
-        CACHE["GeoWebCache<br/>WMS tile cache"]
-        GS --- CACHE
-    end
-    UI -->|"Business and spatial queries"| API
-    UI -->|"Map layers and feature services"| GS
-    API -->|"Parameterized spatial SQL"| DB[("PostgreSQL / PostGIS<br/>Operational records and geometries")]
-    GS -->|"Spatial data store"| DB
-    API -->|"Multi-stop driving request"| OSRM["OSRM Trip service"]
-```
+<img src="./architecture.png" alt="Leaflet connects to GeoServer and PHP API; both use PostGIS and PHP connects to OSRM. GeoServer path highlighted." width="760" />
 
 - **Business path:** PHP handles application requests, validates parameters, reads or updates records and returns JSON or GeoJSON.
 - **GIS path:** GeoServer publishes PostGIS features through OGC services. SLD defines how attributes and geometry types are represented; GeoWebCache supports repeated tile requests.
 - **Routing path:** OSRM provides road-network trip geometry and estimated distance. It is an external service, not a locally implemented fleet-optimization engine.
+
+## Data and spatial logic
+
+The prototype models warehouses, distribution points, vehicles and routes alongside business entities such as orders and products. Geographic features use EPSG:4326; point, line and polygon layers retain attributes for map styling and queries.
+
+- **Proximity:** the API validates coordinates and radius, then uses a parametrized PostGIS geography-distance query in metres. The result is a GeoJSON feature collection, not a road-network service area.
+- **Routing:** selected stops are sent to OSRM Trip with a fixed first stop and round-trip setting. The returned geometry and estimated distance support map comparison, not a guarantee of globally optimal logistics planning or live traffic-aware routing.
 
 ## Product walkthrough
 
@@ -59,7 +45,6 @@ This is a workflow illustrated by the project's documented features, not a bench
 | :--- | :--- | :--- |
 | Geographic features displayed in the wrong location | Standardize coordinates to EPSG:4326 and validate extents in GeoServer before frontend integration. | Correct alignment is a prerequisite for meaningful spatial decisions. |
 | Business records and map services have different responsibilities | Keep the PHP API separate from GeoServer while sharing PostGIS. | Application logic and reusable geographic services can evolve independently. |
-| Radius expressed in metres rather than degrees | Use PostGIS geography-based proximity queries. | Makes the search threshold interpretable in real-world units. |
 | Too many visually similar assets | Define SLD rules for point, line and polygon symbols, including feature status. | Makes the operational meaning of each layer easier to interpret. |
 | Repeated WMS requests during pan and zoom | Configure GeoWebCache for tiled delivery. | Reduces repeated rendering work; no measured latency improvement is claimed here. |
 
@@ -98,6 +83,10 @@ The project demonstrates integration and troubleshooting across a complete spati
 | Geospatial services | GeoServer, WMS, WFS, SLD, GeoWebCache |
 | Spatial storage and analysis | PostgreSQL, PostGIS |
 | Road-network routing and basemap | OSRM, OpenStreetMap |
+
+## Evidence and scope
+
+Based on the June 2026 course report *Developing a WebGIS for Supply Chain Management in Ho Chi Minh City*, particularly Chapter 6 (individual GIS server responsibilities) and Appendices A–B (implementation inventory and test checklist). The reported checks are distinct from independently repeated performance benchmarks.
 
 ## Repository access
 
