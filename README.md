@@ -1,72 +1,104 @@
 # Supply Chain WebGIS
+**Connecting urban logistics operations with spatial decision support**
 
-**Spatial decision support for urban logistics in Ho Chi Minh City, Vietnam.**
+Ho Chi Minh City, Vietnam · Academic team project · June 2026  
+My role: **GIS server development and spatial service integration**
 
-An academic team project that connects supply-chain records with geographic information to make distribution networks, delivery locations and route planning easier to understand on an interactive map.
+## Project insight
 
-> **Project status:** Academic prototype | **My role:** GIS server development
+A warehouse, an order and a restricted road segment may belong to different business records, yet they interact in the same physical network. This project brings that context together in an interactive WebGIS: operators can explore delivery locations, relate operational records to the map and request a multi-stop driving trip without switching between separate mapping and management tools.
 
-## Overview
+The engineering challenge was to make spatial data reliable and reusable across two different application paths: standard geographic services and business-data APIs.
 
-A logistics table can describe an order or warehouse, but it cannot directly show its relationship to the road network, nearby service points or restricted areas. We developed a WebGIS prototype to combine operational data with spatial context. It supports map-based exploration, spatial search, basic management of business records and multi-stop route planning.
-
-## Main capabilities
-
-| Capability | Implementation |
-| --- | --- |
-| Network visualization | Interactive layers for warehouses, distribution points, vehicles, routes, restricted areas, traffic incidents and administrative boundaries. |
-| Spatial search | Find delivery points within a specified radius using PostGIS geography queries. |
-| Route planning | Request a multi-stop driving trip from OSRM and display its geometry and distance on the map. |
-| Operational records | View supply-chain entities such as orders, products, customers and enterprises alongside spatial features. |
-| Map services | Publish styled spatial layers via GeoServer and integrate standard OGC services with Leaflet. |
-
-The route-planning demonstration uses the public OSRM Trip service; it is not a claim of guaranteed global-optimal routing or live traffic awareness.
+| Decision need | What the prototype provides |
+| :--- | :--- |
+| Where are my supply-chain assets? | Warehouses, delivery points, vehicles, routes and restricted areas on a shared map. |
+| Which delivery points are near a location? | Radius-based queries evaluated in PostGIS and displayed geographically. |
+| How can I visit multiple stops? | An OSRM Trip request and map-rendered driving route. |
+| How do geographic layers relate to operational records? | Interactive spatial features alongside orders, products, customers and enterprises. |
 
 ## System architecture
 
-The project separates the presentation layer, business API and spatial data/services. Two complementary data paths support the application.
+The application uses **two complementary data flows** over a shared spatial database. The GIS service path is the part I was directly responsible for.
 
 ```mermaid
-flowchart TD
-    U[User] --> F[Leaflet WebGIS]
-    F -->|JSON and GeoJSON| A[PHP API]
-    A -->|Spatial SQL| DB[(PostgreSQL / PostGIS)]
-    A -->|Trip request| R[OSRM]
-    F -->|WMS / WFS| G[GeoServer]
-    G --> DB
+flowchart TB
+    U["Operator"] --> UI["Presentation layer<br/>Leaflet map and management interface"]
+    subgraph SERVICES["Application and map services"]
+        direction LR
+        API["PHP business API<br/>Validation and JSON / GeoJSON"]
+        GS["GeoServer<br/>WMS / WFS and SLD styling"]
+        CACHE["GeoWebCache<br/>WMS tile cache"]
+        GS --- CACHE
+    end
+    UI -->|"Business and spatial queries"| API
+    UI -->|"Map layers and feature services"| GS
+    API -->|"Parameterized spatial SQL"| DB[("PostgreSQL / PostGIS<br/>Operational records and geometries")]
+    GS -->|"Spatial data store"| DB
+    API -->|"Multi-stop driving request"| OSRM["OSRM Trip service"]
 ```
 
-The PHP API handles application requests and returns data in JSON/GeoJSON. GeoServer handles map rendering and feature services; both use the PostGIS database.
+- **Business path:** PHP handles application requests, validates parameters, reads or updates records and returns JSON or GeoJSON.
+- **GIS path:** GeoServer publishes PostGIS features through OGC services. SLD defines how attributes and geometry types are represented; GeoWebCache supports repeated tile requests.
+- **Routing path:** OSRM provides road-network trip geometry and estimated distance. It is an external service, not a locally implemented fleet-optimization engine.
+
+## Product walkthrough
+
+Consider an operator planning deliveries around a warehouse:
+
+1. Inspect the warehouse and surrounding infrastructure on the map.
+2. Specify a search radius. PostGIS returns nearby delivery point geometries; the frontend displays them with their attributes.
+3. Select several stops and request a driving trip. The route is displayed alongside the existing map layers.
+4. Inspect the route in its geographic context, including restricted zones and other operational layers.
+
+This is a workflow illustrated by the project's documented features, not a benchmark against actual logistics operations. Source data is primarily simulated.
+
+## Technical decisions
+
+| Challenge | Design decision | Practical value |
+| :--- | :--- | :--- |
+| Geographic features displayed in the wrong location | Standardize coordinates to EPSG:4326 and validate extents in GeoServer before frontend integration. | Correct alignment is a prerequisite for meaningful spatial decisions. |
+| Business records and map services have different responsibilities | Keep the PHP API separate from GeoServer while sharing PostGIS. | Application logic and reusable geographic services can evolve independently. |
+| Radius expressed in metres rather than degrees | Use PostGIS geography-based proximity queries. | Makes the search threshold interpretable in real-world units. |
+| Too many visually similar assets | Define SLD rules for point, line and polygon symbols, including feature status. | Makes the operational meaning of each layer easier to interpret. |
+| Repeated WMS requests during pan and zoom | Configure GeoWebCache for tiled delivery. | Reduces repeated rendering work; no measured latency improvement is claimed here. |
 
 ## My contribution
 
-I was responsible for the **GIS server layer**, ensuring that geospatial data could move from the database to the interactive map.
+I owned the GIS server layer: the bridge between spatial data stored in PostGIS and the map used by the operator.
 
-- **Spatial services:** configured GeoServer workspaces, connected PostGIS data stores and published layers through WMS/WFS; evaluated WFS-T interactions.
-- **Cartographic styling:** developed SLD rules for warehouses, delivery points, routes and restricted zones, including status-based symbols.
-- **Coordinate consistency:** checked layer extent and reference system (EPSG:4326), using layer previews to catch geometry or alignment issues.
-- **Integration:** connected GeoServer WMS layers to Leaflet so the spatial services could be displayed alongside the application data.
-- **Performance:** configured GeoWebCache to support tiled delivery of WMS layers and documented troubleshooting for database access, styling and map display.
+**Spatial publication and interoperability.** I configured GeoServer workspaces and PostGIS data stores, published the required spatial layers through WMS/WFS, checked service responses and evaluated WFS-T interactions. Business-data writes in the application use the PHP API; the WFS-T evaluation was separate.
 
-This experience strengthened my understanding of the relationship between spatial databases, web services and front-end mapping.
+**Map correctness.** When layers appeared in the wrong position, I investigated their reference systems and bounding boxes, standardized geometry to EPSG:4326, and confirmed alignment using GeoServer Layer Preview before integrating the layers into Leaflet.
 
-## Technologies
+**Cartographic representation and performance.** I defined SLD rules for warehouses, delivery points, routes and restricted areas, including separate status filters. I also configured GeoWebCache to support tiled map delivery and documented troubleshooting across the spatial service and frontend boundary.
 
-**Languages:** `PHP` · `JavaScript` · `SQL` · `HTML` · `CSS`
+## Results and validation
+
+The course report records a local demonstration of the integrated WebGIS and successful publication of the required layers. It identifies specific checks used during development:
+
+| Validation area | Reported evidence |
+| :--- | :--- |
+| Data connectivity | GeoServer connected to PostGIS and published required datasets. |
+| Spatial alignment | Layer previews and Leaflet were checked after CRS and extent corrections. |
+| Service interoperability | WMS/WFS responses were checked from the browser. |
+| Cartographic logic | Status and geometry-based SLD rules were reviewed in layer previews. |
+| Application behavior | The team documented spatial search, operational modules and OSRM routing. |
+
+The project demonstrates integration and troubleshooting across a complete spatial system. It does not establish real-world optimization gains, load-test performance or production reliability. A future deployment would need operational data validation, finer-grained authorization, service resilience and performance testing.
+
+## Technology stack
+
+**Languages:** PHP · JavaScript · SQL · HTML · CSS
 
 | Layer | Technologies |
-| --- | --- |
-| Web interface | HTML, CSS, JavaScript, Leaflet |
-| Business API | PHP, JSON/GeoJSON, XAMPP |
+| :--- | :--- |
+| Web interface | Leaflet, JavaScript, HTML, CSS |
+| Business services | PHP, JSON, GeoJSON, XAMPP |
 | Geospatial services | GeoServer, WMS, WFS, SLD, GeoWebCache |
-| Database | PostgreSQL, PostGIS |
-| Spatial analysis | Geography-based proximity queries |
-| Routing and basemap | OSRM, OpenStreetMap |
-
-## Outcomes and limitations
-
-The team demonstrated the integrated WebGIS workflow in a local development environment. The project data is primarily for simulation, not a verified operational logistics dataset. Production deployment, load testing, service availability and detailed role-based security remain areas for future work.
+| Spatial storage and analysis | PostgreSQL, PostGIS |
+| Road-network routing and basemap | OSRM, OpenStreetMap |
 
 ## Repository access
 
-This public repository documents the project and my contribution. Source code and underlying data are maintained separately in private storage; they are not part of this public showcase.
+This repository is a public project case study. Application source, underlying data and credentials are kept private.
