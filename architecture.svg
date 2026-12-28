@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 336" width="1120" height="336" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Supply Chain WebGIS system architecture</title><desc id="desc">The user interacts with the Leaflet frontend. The frontend communicates through a business PHP API and GeoServer GIS services. Both paths use PostgreSQL and PostGIS. PHP requests routes from OSRM, and the frontend displays OpenStreetMap basemaps.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#305b77"/></marker></defs>
+<rect width="1120" height="336" rx="12" fill="#edf3f8"/>
+<path d="M198 185H235" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M345 90V135" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M455 163H484V104H518" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M455 207H484V268H518" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M790 88H828V49H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M790 120H841V178H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M790 268H841V203H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="18" y="135" width="180" height="100" rx="12" fill="#e7e9f9" stroke="#a8b2d8" stroke-width="1.8"/>
+<text x="108.0" y="164" font-size="20" font-weight="700" fill="#344c80" text-anchor="middle">Web interface</text>
+<text x="108.0" y="187" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">HTML / CSS</text>
+<text x="108.0" y="205" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Map interaction</text>
+<rect x="235" y="135" width="220" height="100" rx="12" fill="#dff2f5" stroke="#8ebfcc" stroke-width="1.8"/>
+<text x="345.0" y="164" font-size="20" font-weight="700" fill="#215d79" text-anchor="middle">Presentation</text>
+<text x="345.0" y="187" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Leaflet · JavaScript</text>
+<text x="345.0" y="205" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Maps, filters, records</text>
+<rect x="235" y="12" width="220" height="78" rx="12" fill="#f2f7fb" stroke="#b7cbd9" stroke-width="1.8"/>
+<text x="345.0" y="41" font-size="20" font-weight="700" fill="#315c78" text-anchor="middle">Basemap</text>
+<text x="345.0" y="64" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">OpenStreetMap</text>
+<rect x="520" y="55" width="270" height="100" rx="12" fill="#fff3d6" stroke="#d5b873" stroke-width="1.8"/>
+<text x="655.0" y="84" font-size="20" font-weight="700" fill="#785514" text-anchor="middle">Business services</text>
+<text x="655.0" y="107" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">PHP API · XAMPP</text>
+<text x="655.0" y="125" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Requests · JSON / GeoJSON</text>
+<rect x="520" y="218" width="270" height="100" rx="12" fill="#e3f3e8" stroke="#91bda0" stroke-width="1.8"/>
+<text x="655.0" y="247" font-size="20" font-weight="700" fill="#2e6b4f" text-anchor="middle">GIS services</text>
+<text x="655.0" y="270" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">GeoServer · WMS / WFS</text>
+<text x="655.0" y="288" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">SLD · GeoWebCache</text>
+<rect x="876" y="12" width="226" height="78" rx="12" fill="#f2f7fb" stroke="#b7cbd9" stroke-width="1.8"/>
+<text x="989.0" y="41" font-size="20" font-weight="700" fill="#315c78" text-anchor="middle">Routing service</text>
+<text x="989.0" y="64" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">OSRM · road network</text>
+<rect x="876" y="137" width="226" height="100" rx="12" fill="#efe5f8" stroke="#b8a2d1" stroke-width="1.8"/>
+<text x="989.0" y="166" font-size="20" font-weight="700" fill="#694983" text-anchor="middle">Data layer</text>
+<text x="989.0" y="189" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">PostgreSQL / PostGIS</text>
+<text x="989.0" y="207" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Business records &amp; geometry</text>
+<text x="655" y="35" font-size="12.5" font-weight="700" fill="#816223" text-anchor="middle">BUSINESS PATH</text>
+<text x="655" y="198" font-size="12.5" font-weight="700" fill="#37664e" text-anchor="middle">SPATIAL SERVICE PATH</text>
+</svg>
