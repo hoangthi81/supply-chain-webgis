@@ -14,7 +14,7 @@ Supply Chain WebGIS integrates business-data management with an interactive map.
 
 **GIS Server development · GeoServer and PostGIS integration**
 
-I was responsible for the GIS service layer, from publishing spatial data to making map layers accessible and interpretable in Leaflet.
+I was responsible for configuring GeoServer, publishing and styling spatial layers, and checking the resulting map services.
 
 - **Service configuration:** Configured GeoServer workspaces and PostGIS data stores, then published and previewed WMS/WFS layers.
 - **Spatial consistency:** Checked geometry reference systems and bounding boxes, standardized data to EPSG:4326 and verified layer alignment through GeoServer Layer Preview.
@@ -23,10 +23,10 @@ I was responsible for the GIS service layer, from publishing spatial data to mak
 
 ## System architecture
 
-The project architecture distinguishes a business-data API and a standardized GIS service layer, both designed around PostgreSQL/PostGIS.
+The system design separates a business-data API from a standardized GIS service layer, both based on PostgreSQL/PostGIS.
 
 <p align="center">
-  <img src="architecture.svg" alt="Supply Chain WebGIS architecture showing a Leaflet frontend connected to the PHP business API and GeoServer spatial services, both accessing PostGIS, with OSRM and OpenStreetMap." width="850" />
+  <img src="architecture.svg" alt="Designed Supply Chain WebGIS architecture showing a Leaflet frontend connected to the PHP business API and GeoServer spatial services, both accessing PostGIS, with OSRM and OpenStreetMap." width="850" />
 </p>
 
 The PHP API supplies the frontend with JSON/GeoJSON and connects to OSRM for road-network trips. GeoServer was configured and tested independently to publish PostGIS layers as WMS maps and WFS vector features. The supplied application version uses the PHP API for its displayed features, while the GeoServer configuration demonstrates the standardized spatial service component of the system design.
