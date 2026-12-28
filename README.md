@@ -15,7 +15,12 @@ The engineering challenge was to make spatial data reliable and reusable across 
 
 The application uses **two complementary data flows** over a shared spatial database. The GIS service path is the part I was directly responsible for.
 
-<img src="./architecture.png" alt="Leaflet connects to GeoServer and PHP API; both use PostGIS and PHP connects to OSRM. GeoServer path highlighted." width="760" />
+```mermaid
+flowchart LR
+    A["Leaflet WebGIS"] -->|WMS / WFS| G["GeoServer"] --> D[("PostGIS")]
+    A -->|JSON API| P["PHP API"] --> D
+    P --> R["OSRM"]
+```
 
 - **Business path:** PHP handles application requests, validates parameters, reads or updates records and returns JSON or GeoJSON.
 - **GIS path:** GeoServer publishes PostGIS features through OGC services. SLD defines how attributes and geometry types are represented; GeoWebCache supports repeated tile requests.
