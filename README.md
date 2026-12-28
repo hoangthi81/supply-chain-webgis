@@ -52,6 +52,8 @@ This experience strengthened my understanding of the relationship between spatia
 
 ## Technologies
 
+**Languages:** `PHP` · `JavaScript` · `SQL` · `HTML` · `CSS`
+
 | Layer | Technologies |
 | --- | --- |
 | Web interface | HTML, CSS, JavaScript, Leaflet |
