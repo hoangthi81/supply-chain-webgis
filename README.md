@@ -42,11 +42,11 @@ The team's application links geographic visualization with business-data operati
 | Multi-stop delivery planning | OSRM Trip API | Request a road-network round trip with a fixed first stop and selected delivery points. |
 | Operational records | PHP API and PostgreSQL | Manage the associated business data through application-level CRUD operations. |
 
-A user can locate a warehouse, search for nearby delivery points, select stops and view a road-network itinerary. The geography-based radius identifies nearby candidates; OSRM calculates the trip over the road network. Restricted-area layers provide context for route review.
+A user can locate a warehouse, search for nearby delivery points, select stops and view a road-network itinerary. The geography-based radius identifies nearby candidates; OSRM calculates the trip over the road network. Restricted-area layers provide context for route review; the displayed trip should not be interpreted as having automatically enforced all restricted-area constraints.
 
 ## Project outcome
 
-The project combines a local logistics WebGIS with the development of a separate standardized spatial service layer. The application supports location queries, operational records and road-network trip visualization, while GeoServer layer publication and styling were tested as GIS Server tasks.
+The project demonstrates two complementary capabilities: connecting operational records to location-based logistics decisions, and preparing interoperable spatial services through GeoServer. The application supports proximity queries, business records and road-network trip visualization. The GIS Server work establishes reusable WMS/WFS layers and consistent cartographic presentation, tested independently of the application's PHP-based map rendering.
 
 ## Technology stack
 
@@ -57,5 +57,4 @@ The project combines a local logistics WebGIS with the development of a separate
 | GIS Server | GeoServer, WMS, WFS, SLD, GeoWebCache |
 | Spatial database | PostgreSQL, PostGIS |
 | Routing & basemap | OSRM, OpenStreetMap |
-
-**Languages:** PHP · JavaScript · SQL · HTML · CSS · XML (SLD)
+| Languages | PHP, JavaScript, SQL, HTML, CSS, XML (SLD) |
