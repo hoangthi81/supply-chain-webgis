@@ -23,7 +23,7 @@ I was responsible for configuring GeoServer, publishing and styling spatial laye
 
 ## System architecture
 
-The system design separates a business-data API from a standardized GIS service layer, both based on PostgreSQL/PostGIS.
+The conceptual architecture separates a business-data API from a standardized GIS service layer, both based on PostgreSQL/PostGIS. Solid connectors indicate the implemented data path; the dashed connector identifies the independently tested GeoServer service path.
 
 <p align="center">
   <img src="architecture.svg" alt="Designed Supply Chain WebGIS architecture showing a Leaflet frontend connected to the PHP business API and GeoServer spatial services, both accessing PostGIS, with OSRM and OpenStreetMap." width="850" />
@@ -58,3 +58,4 @@ The project demonstrates two complementary capabilities: connecting operational 
 | Spatial database | PostgreSQL, PostGIS |
 | Routing & basemap | OSRM, OpenStreetMap |
 | Languages | PHP, JavaScript, SQL, HTML, CSS, XML (SLD) |
+

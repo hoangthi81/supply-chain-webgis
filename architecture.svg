@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 336" width="1120" height="336" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-<title id="title">Supply Chain WebGIS system architecture</title><desc id="desc">The user interacts with the Leaflet frontend. The frontend communicates through a business PHP API and GeoServer GIS services. Both paths use PostgreSQL and PostGIS. PHP requests routes from OSRM, and the frontend displays OpenStreetMap basemaps.</desc>
+<title id="title">Supply Chain WebGIS system architecture</title><desc id="desc">The user interacts with the Leaflet frontend. The frontend communicates with the business PHP API for displayed features. GeoServer GIS services were planned and tested independently; the dashed connector denotes the designed integration, not the running frontend's data path. Both service components use PostgreSQL and PostGIS. PHP requests routes from OSRM, and the frontend displays OpenStreetMap basemaps.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#305b77"/></marker></defs>
 <rect width="1120" height="336" rx="12" fill="#edf3f8"/>
 <path d="M198 185H235" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <path d="M345 90V135" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
 <path d="M455 163H484V104H518" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
-<path d="M455 207H484V268H518" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M455 207H484V268H518" stroke="#305b77" stroke-width="2.5" stroke-dasharray="6 5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <path d="M790 88H828V49H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <path d="M790 120H841V178H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <path d="M790 268H841V203H874" stroke="#305b77" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
@@ -36,5 +36,6 @@
 <text x="989.0" y="189" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">PostgreSQL / PostGIS</text>
 <text x="989.0" y="207" font-size="14.5" font-weight="400" fill="#21384a" text-anchor="middle">Business records &amp; geometry</text>
 <text x="655" y="35" font-size="12.5" font-weight="700" fill="#816223" text-anchor="middle">BUSINESS PATH</text>
-<text x="655" y="198" font-size="12.5" font-weight="700" fill="#37664e" text-anchor="middle">SPATIAL SERVICE PATH</text>
+<text x="655" y="198" font-size="12.5" font-weight="700" fill="#37664e" text-anchor="middle">GIS SERVICES · INDEPENDENT TEST</text>
 </svg>
+
