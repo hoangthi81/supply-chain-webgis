@@ -48,6 +48,14 @@ A user can locate a warehouse, search for nearby delivery points, select stops a
 
 The project demonstrates two complementary capabilities: connecting operational records to location-based logistics decisions, and preparing interoperable spatial services through GeoServer. The application supports proximity queries, business records and road-network trip visualization. The GIS Server work establishes reusable WMS/WFS layers and consistent cartographic presentation, tested independently of the application's PHP-based map rendering.
 
+## Application preview
+
+<p align="center">
+  <img src="supply-chain-application-preview.png" alt="Actual local Supply Chain WebGIS interface showing its layer controls and the selection of synthetic warehouse and distribution records on an OpenStreetMap basemap." width="860" />
+</p>
+
+*Local interface verification using synthetic warehouse and distribution records. The reproduced frontend supports selection; the original database and GeoServer were not connected, and route optimization was not tested in this run. Basemap © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).*
+
 ## Technology stack
 
 | Layer | Technologies |
@@ -58,4 +66,5 @@ The project demonstrates two complementary capabilities: connecting operational 
 | Spatial database | PostgreSQL, PostGIS |
 | Routing & basemap | OSRM, OpenStreetMap |
 | Languages | PHP, JavaScript, SQL, HTML, CSS, XML (SLD) |
+
 
